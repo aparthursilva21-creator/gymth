@@ -27,9 +27,112 @@ body{background:var(--bg);font-size:14px}.app{max-width:1180px;padding:0 34px 48
 .exercise-placeholder-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:12px;background:#eee9ff;color:#7251e8;font-size:25px;font-weight:800}
 .exercise-visual-placeholder strong{display:block;font-size:13px;color:#26232c}
 .exercise-visual-placeholder span{display:block;margin-top:4px;font-size:11px;color:#817b89}
+
+/* GYMTH · BLUE PERFORMANCE SYSTEM */
+:root{
+ --bg:#f3f6fa;--card:#fff;--ink:#101c2e;--muted:#68778c;--line:#e2e9f2;
+ --purple:#0875e1;--pale:#eaf3ff;--dark:#071d38;--green:#15966c;
+ --red:#d84c58;--shadow:0 10px 28px rgba(16,39,70,.055);
+ --blue:#0875e1;--blue-deep:#061a33;--blue-soft:#eaf3ff;
+}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -20%,#e5f1ff 0,transparent 42%),var(--bg);color:var(--ink);letter-spacing:-.01em}
+button,input{font-family:inherit}
+button{transition:transform .18s cubic-bezier(.2,.8,.2,1),background .18s,border-color .18s,box-shadow .18s,color .18s}
+button:active{transform:scale(.975)}
+.app{max-width:1240px}
+.top{align-items:center;border-bottom:1px solid var(--line);margin-bottom:26px}
+.brand-lockup{display:flex;align-items:center;gap:11px}
+.brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#0b83f6,#0756b7);display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px #0875e12e}
+.brand-mark svg{width:31px;height:31px}
+.brand{font-size:18px;line-height:1;font-weight:950;letter-spacing:.11em;color:#10243e}
+.brand span{color:var(--blue)}
+.brand small{display:block;font-size:8px;letter-spacing:.2em;color:#7b8ba0;margin-top:5px;font-weight:850}
+.top-right{display:flex;align-items:center;gap:14px}
+.top-status{font-size:9px;letter-spacing:.12em;color:#74849a;font-weight:850}
+.top-status i{display:inline-block;width:7px;height:7px;background:#20b47a;border-radius:50%;margin-right:5px;box-shadow:0 0 0 3px #20b47a18}
+.avatar{background:#e8f2ff;color:#0867c9;border:1px solid #d6e8ff;font-size:13px}
+.hello,.eyebrow{color:#718198;letter-spacing:.14em;font-size:10px}
+.heading{color:#10243e;font-weight:900;letter-spacing:-1.3px}
+.hero{background:linear-gradient(115deg,#061a33 0%,#0a315d 62%,#0759a9 100%);border:1px solid #164b7e;box-shadow:0 18px 38px #0b37631c;isolation:isolate}
+.hero:before{content:"";position:absolute;z-index:-1;width:340px;height:340px;right:4%;top:50%;transform:translateY(-50%);border:1px solid #ffffff18;border-radius:50%;box-shadow:0 0 0 34px #ffffff08,0 0 0 70px #ffffff05}
+.hero:after{width:250px;height:250px;background:radial-gradient(circle,#258ff64d,transparent 68%);right:-60px;top:-120px}
+.hero .eyebrow{color:#8fc5ff}
+.hero h2{font-size:clamp(25px,3vw,34px);letter-spacing:-1px}
+.hero p{color:#c0d2e7}
+.primary{background:linear-gradient(135deg,#1688ff,#0864cf);box-shadow:0 7px 18px #0875e12b;border-radius:11px}
+.hero .primary{background:#fff;color:#0756ad;box-shadow:0 5px 14px #00152b30}
+.section-head h3{color:#142944;font-size:15px;font-weight:900}
+.stat,.panel{border-color:#e3eaf2;box-shadow:0 5px 18px rgba(16,39,70,.035)}
+.stat{transition:transform .2s,border-color .2s,box-shadow .2s}
+.stat-action:hover{border-color:#9bc9fa;box-shadow:0 8px 22px #0b70d412}
+.stat strong{color:#112b4b}
+.week{border-color:#e3eaf2;box-shadow:0 5px 18px rgba(16,39,70,.03)}
+.day.selected{background:#eaf3ff;color:#086bd1}
+.day.today .dot{background:#0875e1;box-shadow:0 4px 10px #0875e133}
+.day.done .dot{background:#e3f7ee;color:#13885e}
+.pill{background:#eaf3ff;color:#086bd1}
+.nav{background:#ffffffed;border-color:#e2e9f2}
+.nav button.active{color:#0875e1}
+.nav button.active b{transform:translateY(-1px)}
+.nav button b{transition:transform .18s}
+.view.active{animation:pageEnter .28s cubic-bezier(.2,.75,.25,1)}
+@keyframes pageEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.exercise-card{border-color:#e4ebf3;box-shadow:0 5px 18px rgba(16,39,70,.035)}
+.exnum{background:#eaf3ff;color:#0875e1;border-radius:10px}
+.exinfo strong{color:#142944}
+.setline input{border-color:#e2e9f2;background:#f8fafd}
+.setline input:focus,.inputline:focus,.reminder-controls input:focus{outline:3px solid #0875e126;border-color:#2789ed}
+.setline button.done{background:#e3f7ee;color:#14865c;border-color:#c5ebd9}
+.progress{background:#e7edf4}
+.progress span{background:linear-gradient(90deg,#1688ff,#075ec4);border-radius:10px}
+.timer{background:linear-gradient(110deg,#071d38,#0d3763);border:1px solid #174a7c}
+.timer button{background:#ffffff20}
+.workout-option{border-color:#e0e8f1;box-shadow:0 5px 16px rgba(16,39,70,.035)}
+.workout-option .daytag{color:#0875e1}
+.workout-option:hover{border-color:#8dc3fa;box-shadow:0 13px 30px #0c64b714}
+.workout-option .option-arrow{color:#0875e1}
+.workout-option.rest{background:#f7f9fc}
+.weightbar{background:linear-gradient(180deg,#45a4ff,#086bd1)}
+.notice{background:#eaf3ff;color:#075eb8}
+.exercise-visual-placeholder{border-color:#d4dfeb;background:#f7f9fc}
+.exercise-placeholder-icon{background:#e6f1ff;color:#0875e1}
+.machine-card{border-color:#e1e9f2}
+.secondary{border-color:#dce5ef}
+.secondary:hover{border-color:#8abdf0;background:#f7fbff}
+input,button{accent-color:#0875e1}
+button:focus-visible{outline:3px solid #1688ff55;outline-offset:3px}
+@media(min-width:701px){
+ .app{padding:0 38px 52px}
+ .top{padding:23px 0 21px}
+ .nav{padding:0 38px;margin-bottom:30px;gap:10px}
+ .nav button{border:1px solid transparent}
+ .nav button.active{background:#e8f2ff;border-color:#d6e8fb;color:#075eb8}
+ .hero{min-height:250px;padding:38px}
+ .stats{gap:14px}
+}
+@media(max-width:700px){
+ body{background:#f3f6fa}
+ .app{padding-left:16px;padding-right:16px}
+ .top{padding:15px 1px 14px;margin-bottom:18px}
+ .brand-mark{width:37px;height:37px;border-radius:11px}
+ .brand{font-size:16px}
+ .top-status{display:none}
+ .heading{font-size:27px}
+ .hero{border-radius:19px;padding:22px}
+ .hero:before{right:-170px}
+ .nav{background:#fffffff2;box-shadow:0 -6px 22px #10243e0b}
+ .nav button.active{color:#0875e1}
+ .nav button.active b{color:#0875e1}
+ .stat,.panel{border-radius:15px}
+ .exercise-card{border-radius:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style></head>
 <body><main class="app">
-<header class="top"><div class="brand">GYM<span>TH</span></div><div class="avatar">G</div></header><nav class="nav"><button class="active" data-view="home" onclick="show('home')"><b>⌂</b>Início</button><button data-view="training" onclick="openWorkoutLibrary()"><b>＋</b>Treino</button><button data-view="evolution" onclick="show('evolution')"><b>↗</b>Evolução</button><button data-view="profile" onclick="show('profile')"><b>◉</b>Perfil</button></nav>
+<header class="top"><div class="brand-lockup"><div class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 9h7v22H8zm17 0h7v22h-7zM15 13h10v5H15zm0 9h10v5H15z" fill="currentColor"/><path d="M18 5h5v30h-5z" fill="#37a0ff"/></svg></div><div class="brand">GYM<span>TH</span><small>TRAINING SYSTEM</small></div></div><div class="top-right"><span class="top-status"><i></i> SEU ESPAÇO DE TREINO</span><div class="avatar">G</div></div></header><nav class="nav"><button class="active" data-view="home" onclick="show('home')"><b>⌂</b>Início</button><button data-view="training" onclick="openWorkoutLibrary()"><b>＋</b>Treino</button><button data-view="evolution" onclick="show('evolution')"><b>↗</b>Evolução</button><button data-view="profile" onclick="show('profile')"><b>◉</b>Perfil</button></nav>
 <section id="home" class="view active">
 <div class="hello">Bora evoluir hoje?</div><h1 class="heading">Um treino de cada vez.<br>Uma evolução de cada vez.</h1>
 <div class="hero"><div class="eyebrow" id="heroDay">TREINO DE HOJE</div><h2 id="heroTitle">Costas + bíceps</h2><p id="heroDesc">Construa força. Registre cada repetição.</p><button class="primary" id="heroButton" onclick="startWorkout()">Começar treino →</button></div>
