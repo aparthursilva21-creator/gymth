@@ -22,6 +22,11 @@ body{background:var(--bg);font-size:14px}.app{max-width:1180px;padding:0 34px 48
 .machine-panel{margin-top:22px}.machine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .machine-card{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff}.machine-card img{width:100%;height:112px;object-fit:cover;background:#eee}.machine-card div{padding:9px;font-size:12px;font-weight:800}
 @media(min-width:701px){.machine-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.exercise-visual-placeholder{display:flex;align-items:center;gap:14px;min-height:92px;margin:12px 0;padding:16px 18px;border:1px dashed #cbc7d2;border-radius:14px;background:#f8f7fa;color:#514b5a}
+.exercise-placeholder-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:12px;background:#eee9ff;color:#7251e8;font-size:25px;font-weight:800}
+.exercise-visual-placeholder strong{display:block;font-size:13px;color:#26232c}
+.exercise-visual-placeholder span{display:block;margin-top:4px;font-size:11px;color:#817b89}
 </style></head>
 <body><main class="app">
 <header class="top"><div class="brand">GYM<span>TH</span></div><div class="avatar">G</div></header><nav class="nav"><button class="active" data-view="home" onclick="show('home')"><b>⌂</b>Início</button><button data-view="training" onclick="openWorkoutLibrary()"><b>＋</b>Treino</button><button data-view="evolution" onclick="show('evolution')"><b>↗</b>Evolução</button><button data-view="profile" onclick="show('profile')"><b>◉</b>Perfil</button></nav>
@@ -84,11 +89,8 @@ function getPlan(day){return get('customPlans',{})[day]||plans[day]}
 function savePlan(day,items){const all=get('customPlans',{});all[day]={...plans[day],items};put('customPlans',all)}
 function muscleFor(n){n=n.toLowerCase();if(/puxada|remada|pullover/.test(n))return 'COSTAS';if(/rosca/.test(n))return 'BÍCEPS';if(/tríceps/.test(n))return 'TRÍCEPS';if(/supino|crucifixo/.test(n))return 'PEITO';if(/leg|extensora|flexora|panturrilha/.test(n))return 'PERNAS';if(/abdominal|prancha|elevação de pernas/.test(n))return 'ABDÔMEN';return 'OMBROS'}
 function exerciseArt(name){
- const m=muscleFor(name),n=name.toLowerCase(),back=/puxada|remada|pullover/.test(n),curl=/rosca/.test(n),legs=/leg|extensora|flexora|panturrilha/.test(n),abs=/abdominal|prancha|elevação de pernas/.test(n),push=/supino|desenvolvimento|tríceps/.test(n);
- const equip=back?'<path d="M25 18V150M195 18V150M25 24H195M25 150H195" stroke="#777b82" stroke-width="5"/><path d="M40 29Q110 18 180 29" stroke="#343941" stroke-width="5"/>':legs?'<path d="M20 150H200M40 150V60M180 150V60" stroke="#777b82" stroke-width="6"/><path d="M45 72L174 120" stroke="#555b63" stroke-width="12"/>':'<path d="M20 150H200M40 150V55M180 150V55" stroke="#777b82" stroke-width="6"/>';
- const pose=back?['M110 48L110 88M110 58L70 25L55 19M110 58L150 25L165 19M110 88L88 130M110 88L132 130','M110 48L110 88M110 58L82 58L72 36M110 58L138 58L148 36M110 88L88 130M110 88L132 130']:curl?['M110 48L110 92M110 60L78 78L66 52M110 60L142 78L154 52M110 92L90 130M110 92L130 130','M110 48L110 92M110 60L88 38L94 20M110 60L132 38L126 20M110 92L90 130M110 92L130 130']:legs?['M110 48L115 88L75 108L55 135M115 88L150 100L176 130M110 60L78 78M110 60L145 78','M110 48L115 88L92 115L72 135M115 88L158 88L176 130M110 60L78 78M110 60L145 78']:abs?['M85 68L120 88L155 105M120 88L100 130M120 88L160 130','M85 68L110 88L132 115M110 88L90 130M110 88L158 125']:['M110 48L110 92M110 60L72 52L55 20M110 60L148 52L165 20M110 92L90 130M110 92L130 130','M110 48L110 92M110 60L84 32L82 14M110 60L136 32L138 14M110 92L90 130M110 92L130 130'];
- const person=(p)=>'<circle cx="110" cy="34" r="13" fill="#343941"/><path d="'+p+'" fill="none" stroke="#343941" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="'+(back?'M110 54L91 58L82 42M110 54L129 58L138 42':curl?'M110 60L92 69L85 53M110 60L128 69L135 53': 'M110 58L94 65L88 48M110 58L126 65L132 48')+'" fill="none" stroke="#e65b50" stroke-width="8" stroke-linecap="round"/>';
- return '<svg class="exercise-visual" viewBox="0 0 440 175" role="img" aria-label="Demonstração ilustrada de '+name+'"><rect width="440" height="175" rx="14" fill="#eeeeef"/><g transform="translate(0 5)">'+equip+person(pose[0])+'</g><path d="M220 12V160" stroke="#d0cdd2" stroke-width="2"/><g transform="translate(220 5)">'+equip+person(pose[1])+'</g><text x="220" y="166" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" letter-spacing="2" fill="#77727f">'+m+' · MOVIMENTO</text></svg>';
+ const muscle=muscleFor(name);
+ return '<div class="exercise-visual-placeholder" role="note"><div class="exercise-placeholder-icon">↗</div><div><strong>Demonstração específica em preparação</strong><span>'+muscle+' · '+name+'</span></div></div>';
 }
 function renderWorkout(){
  document.getElementById('trainingTitle').textContent=session.title;document.getElementById('trainingLabel').textContent=names[session.day].toUpperCase()+' · SESSÃO';document.getElementById('trainingMeta').textContent='Veja o movimento, ajuste os exercícios e registre cada série.';
