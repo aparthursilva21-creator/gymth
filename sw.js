@@ -1,1 +1,82 @@
-const CACHE='gymth-v7';const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match('./index.html'))))});
+const CACHE="gymth-v8-c988bff5e06e62", FILES=[
+  "./",
+  "app.js",
+  "data.js",
+  "extras.js",
+  "icon.svg",
+  "index.html",
+  "library.js",
+  "manifest.webmanifest",
+  "media/112-0.jpg",
+  "media/112-1.jpg",
+  "media/113-0.jpg",
+  "media/113-1.jpg",
+  "media/192.png",
+  "media/275-0.jpg",
+  "media/275-1.jpg",
+  "media/311-0.jpg",
+  "media/311-1.jpg",
+  "media/343-0.jpg",
+  "media/343-1.jpg",
+  "media/346-0.jpg",
+  "media/346-1.jpg",
+  "media/417-0.jpg",
+  "media/417-1.jpg",
+  "media/419-0.jpg",
+  "media/419-1.jpg",
+  "media/426-0.jpg",
+  "media/426-1.jpg",
+  "media/45-0.jpg",
+  "media/45-1.jpg",
+  "media/455-0.jpg",
+  "media/455-1.jpg",
+  "media/463-0.jpg",
+  "media/463-1.jpg",
+  "media/465-0.jpg",
+  "media/465-1.jpg",
+  "media/466-0.jpg",
+  "media/466-1.jpg",
+  "media/490-0.jpg",
+  "media/490-1.jpg",
+  "media/512.png",
+  "media/546-0.jpg",
+  "media/546-1.jpg",
+  "media/601-0.jpg",
+  "media/601-1.jpg",
+  "media/634-0.jpg",
+  "media/634-1.jpg",
+  "media/661-0.jpg",
+  "media/661-1.jpg",
+  "media/674-0.jpg",
+  "media/674-1.jpg",
+  "media/761-0.jpg",
+  "media/761-1.jpg",
+  "media/804-0.jpg",
+  "media/804-1.jpg",
+  "media/838-0.jpg",
+  "media/838-1.jpg",
+  "media/855-0.jpg",
+  "media/855-1.jpg",
+  "media/871-0.jpg",
+  "media/871-1.jpg",
+  "media/body.LICENSE",
+  "media/body.js",
+  "media/hero.jpg",
+  "media/icons.LICENSE",
+  "media/icons.svg",
+  "plans.js",
+  "style.css",
+  "training.js"
+];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ for(const k of await caches.keys())if(k.startsWith('gymth-v')&&k!==CACHE)await caches.delete(k)
+ await self.clients.claim()
+})()))
+self.addEventListener('fetch',e=>{
+ if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return
+ e.respondWith((async()=>{
+ const c=await caches.open(CACHE)
+ return await c.match(e.request,{ignoreSearch:true})||fetch(e.request)
+ })())
+})
