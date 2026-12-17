@@ -103,14 +103,18 @@ function home() {
     "go(3)",
     "card metric",
   );
-  return `<div class="layout home"><div class="stack">${hero}${pair(weights, dose)}<section><header><h2>Atividades recentes</h2>${btn("Ver todas", "allLogs()", "link")}</header>${historyList(db.log.slice(0, 3))}</section></div><div class="stack"><section><header><h2>Meta semanal</h2>${icon("flame")}</header><b class="score">${count} <em>de ${goal} dias</em></b><progress max="${goal || 1}" value="${count}"></progress><div class="week">${Array.from(
+  return `<div class="layout home"><div class="stack">${hero}${pair(weights, dose)}<section><header><h2>Atividades recentes</h2>${btn("Ver todas", "allLogs()", "link")}</header>${historyList(db.log.slice(0, 3))}</section></div><div class="stack"><section class="weekly"><header><h2>Meta semanal</h2>${icon("flame")}</header><b class="score">${count} <em>de ${goal} dias</em></b><progress aria-label="Meta semanal" max="${goal || 1}" value="${count}"></progress><div class="week">${Array.from(
     { length: 7 },
     (_, i) => {
       let a = shift(start, i);
       return btn(
-        days[date(a).getDay()][0],
+        `<span>${days[date(a).getDay()].slice(0, 3)}</span><b>${date(a).getDate()}</b>`,
         `pick('${a}')`,
         logs(a).length ? "done" : k === a ? "active" : "",
+        days[date(a).getDay()] +
+          ", " +
+          fmt(a) +
+          (logs(a).length ? ", treino realizado" : k === a ? ", hoje" : ""),
       );
     },
   ).join(

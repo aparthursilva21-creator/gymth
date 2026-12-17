@@ -1,4 +1,4 @@
-const CACHE="gymth-v8-f2313ef4f73c6a", FILES=[
+const CACHE="gymth-v8-81a12fb0ec1f7d", FILES=[
   "./",
   "app.js",
   "avatar.js",

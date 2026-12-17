@@ -31,6 +31,24 @@ async function checkPage(p) {
         return "narrow completion button";
     }
     if (innerWidth <= 780) {
+      const available =
+        main.clientWidth -
+        parseFloat(getComputedStyle(main).paddingLeft) -
+        parseFloat(getComputedStyle(main).paddingRight);
+      for (const block of document.querySelectorAll(
+        "main .layout section, .home .pair",
+      )) {
+        if (Math.abs(rect(block).width - available) > 1)
+          return "card not filling main: " + block.outerHTML.slice(0, 80);
+      }
+      const panel = document.querySelector("dialog[open]");
+      if (
+        panel &&
+        (Math.abs(rect(panel).width - innerWidth) > 1 ||
+          Math.abs(rect(panel).height - innerHeight) > 1 ||
+          panel.scrollWidth > panel.clientWidth + 1)
+      )
+        return "dialog size";
       const timer = document.querySelector("#timer");
       const nav = rect(document.querySelector("nav"));
       if (rect(main).bottom > nav.top + 1 || nav.bottom > innerHeight + 1)
@@ -86,6 +104,14 @@ async function exerciseTest(browser, engine, width, height) {
     await p.goto(base);
     await p.waitForSelector(".hero");
     await checkPage(p);
+    if (width <= 780) {
+      await p.locator(".week button").first().tap();
+      await checkPage(p);
+      await click("Fechar");
+      await p.locator(".metric").first().tap();
+      await checkPage(p);
+      await click("Fechar");
+    }
     await p.evaluate(() => start(3));
     for (const [index, label] of [
       [0, "puxada"],
