@@ -1,6 +1,6 @@
 let editing, position, ctx;
 const details = (e) =>
-  `${demo(e)}<p>${esc(e.notes)}</p>${e.machine != null ? machineInfo(db.machines[e.machine]) : ""}`;
+  `${demo(e)}${e.notes ? "<p>" + esc(e.notes) + "</p>" : ""}${e.machine != null ? machineInfo(db.machines[e.machine]) : ""}`;
 function items(p, edit = false) {
   return p.items
     .map(
@@ -193,13 +193,75 @@ function execution() {
   const d = db.draft,
     i = d.index,
     e = d.items[i],
-    a = d.sets.flat(),
-    prev = previous(e.name, d.dateKey);
-  return `<div class="layout"><section><header>${tool("chevron-left", "step(-1)", "Anterior")}<b>Exercício ${i + 1} / ${d.items.length}</b>${tool("chevron-right", "step(1)", "Próximo")}</header><h2>${esc(e.name)}</h2>${details(e)}<p>Meta · ${e.count} × ${esc(e.target)} · ${e.rest}s de pausa</p><small>Último treino · ${prev ? esc(setText(prev.x, prev.i)) : "Sem registro"}</small>
- <div class="series"><b>Série</b><b>kg</b><b>${e.id === 546 || /\d\s*s$/.test(e.target) ? "Segundos" : "Reps"}</b><b>Feita</b>
- ${d.sets[i].map((s, j) => `<b>${j + 1}</b>${["kg", "reps"].map((key) => `<input type="number" min="0" step="${key === "kg" ? "any" : 1}" inputmode="${key === "kg" ? "decimal" : "numeric"}" aria-label="${key} ${j + 1}" value="${esc(s[key])}" ${s.done ? "disabled" : ""} oninput="changeSet(${j},'${key}',this)">`).join("")}${btn(icon("check"), "toggleSet(" + j + ")", s.done ? "done" : "", "Série " + (j + 1))}`).join("")}</div>
- ${i < d.items.length - 1 ? btn("Próximo exercício", "step(1)", "primary") : btn("Finalizar treino", "finish()", "primary")}</section>
- <section><h2>${esc(d.title)}</h2><p>${a.filter((s) => s.done).length} de ${a.length} séries · ${volume(d)} kg de volume</p>${d.items.map((x, j) => btn(esc(x.name) + " · " + d.sets[j].filter((s) => s.done).length + "/" + d.sets[j].length, "jump(" + j + ")", j === i ? "row link" : "row")).join("")}${btn("Finalizar e salvar", "finish()", "primary")}${btn("Sair e continuar depois", "go(0)", "link")}${btn("Descartar", "discard()", "link")}</section></div>`;
+    a = d.sets.flat();
+  const prev = previous(e.name, d.dateKey);
+  const timed = e.id === 546 || /\d\s*s$/.test(e.target);
+  const count = a.filter((s) => s.done).length;
+  const arrow = (direction, label, disabled) =>
+    `<button type="button" class="tool" aria-label="${label}" onclick="step(${direction})" ${disabled ? "disabled" : ""}>${icon(direction < 0 ? "chevron-left" : "chevron-right")}</button>`;
+  return `<div class="layout workout">
+  <section class="movement">
+    <header class="sequence">
+      ${arrow(-1, "Anterior", i === 0)}
+      <div><b>Exercício ${i + 1} de ${d.items.length}</b><span id="progressCount">${count}/${a.length} séries</span>
+        <div class="track" role="progressbar" aria-label="Séries do treino" aria-valuemin="0" aria-valuemax="${a.length}" aria-valuenow="${count}"><i style="width:${(100 * count) / a.length}%"></i></div>
+      </div>
+      ${arrow(1, "Próximo", i === d.items.length - 1)}
+    </header>
+    <h2 tabindex="-1">${esc(e.name)}</h2>
+    ${details(e)}
+    <div class="targets">
+      <div><small>Séries</small><b>${e.count}</b></div>
+      <div><small>${timed ? "Duração" : "Repetições"}</small><b>${esc(e.target)}</b></div>
+      <div><small>Descanso</small><b>${e.rest} s</b></div>
+    </div>
+    <div class="last-set">${icon("history")}<span>Último treino · ${prev ? esc(setText(prev.x, prev.i)) : "Sem registro"}</span></div>
+    <div class="series">
+      <b>Série</b><b>Carga (kg)</b><b>${timed ? "Segundos" : "Reps"}</b><b>Feita</b>
+      ${d.sets[i]
+        .map(
+          (s, j) => `<b>${pad(j + 1)}</b>
+      ${["kg", "reps"].map((key) => `<input data-series="${j}" type="number" placeholder="–" min="0" step="${key === "kg" ? "any" : 1}" inputmode="${key === "kg" ? "decimal" : "numeric"}" aria-label="${timed && key === "reps" ? "segundos" : key} ${j + 1}" value="${esc(s[key])}" ${s.done ? "disabled" : ""} oninput="changeSet(${j},'${key}',this)">`).join("")}
+      <button type="button" aria-label="Série ${j + 1}" aria-pressed="${s.done}" class="${s.done ? "done" : ""}" onclick="toggleSet(${j})">${icon("check")}</button>`,
+        )
+        .join("")}
+    </div>
+    <div id="completed" role="status">${d.sets[i].every((s) => s.done) ? "Exercício concluído" : ""}</div>
+    ${i < d.items.length - 1 ? btn("Próximo exercício" + icon("chevron-right"), "step(1)", "primary") : btn("Finalizar treino", "finish()", "primary")}
+  </section>
+  <section class="queue">
+    <h2>${esc(d.title)}</h2>
+    <p id="workStats">${count} de ${a.length} séries · ${volume(d)} kg de volume</p>
+    ${d.items.map((x, j) => `<button class="row ${j === i ? "current" : ""}" onclick="jump(${j})" ${j === i ? 'aria-current="step"' : ""}><span>${pad(j + 1)}</span><strong>${esc(x.name)}</strong><small>${d.sets[j].filter((s) => s.done).length}/${d.sets[j].length}</small></button>`).join("")}
+    ${btn("Finalizar e salvar", "finish()", "primary")}
+    ${btn("Sair e continuar depois", "go(0)", "link")}${btn("Descartar", "discard()", "link")}
+  </section></div>`;
+}
+// Preserve focus, scroll, and the already decoded demonstration between sets.
+function updateSeries(d, j) {
+  const sets = d.sets[d.index],
+    done = sets[j].done;
+  const button = document.querySelectorAll(".series button")[j];
+  button.classList.toggle("done", done);
+  button.setAttribute("aria-pressed", done);
+  document
+    .querySelectorAll(`.series input[data-series="${j}"]`)
+    .forEach((input) => (input.disabled = done));
+  const all = d.sets.flat(),
+    count = all.filter((s) => s.done).length;
+  $(".track i").style.width = (count / all.length) * 100 + "%";
+  $(".track").setAttribute("aria-valuenow", count);
+  $("#progressCount").textContent = count + "/" + all.length + " séries";
+  $("#workStats").textContent =
+    count + " de " + all.length + " séries · " + volume(d) + " kg de volume";
+  $(".queue .current small").textContent =
+    sets.filter((s) => s.done).length + "/" + sets.length;
+  const complete = sets.every((s) => s.done);
+  $("#completed").textContent = complete ? "Exercício concluído" : "";
+  if (done && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    navigator.vibrate?.(complete ? [18, 50, 18] : 14);
+  paint();
+  if (done) button.scrollIntoView({ block: "nearest" });
 }
 function jump(j) {
   db.draft.index = j;
@@ -231,7 +293,7 @@ function toggleSet(j) {
   d.length = e.rest;
   d.pause = 0;
   save();
-  render();
+  updateSeries(d, j);
 }
 function rest(action) {
   let d = db.draft;
@@ -288,11 +350,17 @@ function paint() {
     t.replaceChildren();
     return;
   }
-  const markup = `<b style="--progress:${(100 * n) / d.length}%">${pad(Math.floor(n / 60))}:${pad(n % 60)}</b>${tool(d.pause ? "play" : "pause", "rest(1)", "Pausar ou continuar")}${btn("+15s", "rest(2)")}${btn("Pular", "rest(0)")}${btn(db.sound ? "Com som" : "Sem som", "sound()")}`;
+  // Keep timer buttons mounted while the countdown ticks.
+  const markup = `<b role="timer" aria-label="Descanso"></b>${tool(d.pause ? "play" : "pause", "rest(1)", "Pausar ou continuar")}${btn("+15s", "rest(2)")}${btn("Pular", "rest(0)")}${btn(db.sound ? "Com som" : "Sem som", "sound()")}`;
   if (t.dataset.last !== markup || !t.children.length) {
     t.innerHTML = markup;
     t.dataset.last = markup;
   }
+  t.firstElementChild.style.setProperty(
+    "--progress",
+    (100 * n) / d.length + "%",
+  );
+  t.firstElementChild.textContent = pad(Math.floor(n / 60)) + ":" + pad(n % 60);
 }
 function discard() {
   if (confirm("Descartar treino em andamento?")) {

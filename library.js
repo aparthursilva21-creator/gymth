@@ -69,7 +69,7 @@ const moves = [
 const catalog = Object.values(plans)
   .flatMap((p) => p.items)
   .map(([name, count, target, photoId]) => {
-    const [id,g,tip] = moves.find(([key])=>key===photoId);
+    const [id, g, tip] = moves.find(([key]) => key === photoId);
     return {
       id,
       name,
@@ -85,12 +85,31 @@ const catalog = Object.values(plans)
   });
 function demo(e) {
   const ref = catalog.find((x) => x.id === e.id);
-  if (!ref) return "<p>Sem demonstração cadastrada para este movimento.</p>";
+  if (!ref)
+    return `<p><b>${esc(e.group)}</b> · Sem demonstração cadastrada para este movimento.</p>`;
   const muscle = groups[ref.group],
     body = posteriorData.some((m) => m.muscle === muscle)
       ? posteriorData
       : anteriorData;
-  return `<div class="demo">${[0, 1].map((j, i) => `<figure><button type="button" aria-label="Ampliar posição ${i + 1}" onclick="zoom(${e.id},${j})"><img loading="lazy" src="media/${e.id}-${j}.jpg" alt="${ref.name}, posição ${i + 1}"></button><figcaption>${i ? (e.id === 546 ? "Sustente" : "Final") : "Início →"}</figcaption></figure>`).join("")}<svg viewBox="0 0 105 225" aria-label="${ref.group}">${body.map((m) => m.svgPoints.map((p) => `<polygon fill="${m.muscle === muscle ? "#125efa" : "#bbc7d9"}" points="${p}"/>`).join("")).join("")}</svg></div><p><b>${ref.group}</b> · ${ref.tip} ${e.id === 546 ? "" : "Retorne com controle."}</p>`;
+  return `<div class="demo">
+    ${[0, 1]
+      .map(
+        (j) => `<figure>
+      <button type="button" aria-label="Ampliar posição ${j + 1}" onclick="zoom(${ref.id},${j})">
+        <img loading="lazy" width="600" height="400" src="media/${ref.id}-${j}.jpg" alt="${esc(ref.name)}, posição ${j + 1}">
+        ${icon("expand")}
+      </button>
+      <figcaption>${j ? (ref.id === 546 ? "Sustente" : "Final") : "Início"}</figcaption>
+    </figure>`,
+      )
+      .join("")}
+    <div class="cue">
+      <svg class="muscle-map" width="42" height="90" viewBox="0 0 105 225" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa muscular de ${ref.group}">
+        ${body.map((m) => m.svgPoints.map((p) => `<polygon class="${m.muscle === muscle ? "target-muscle" : ""}" points="${p}"/>`).join("")).join("")}
+      </svg>
+      <div><strong>${ref.group}</strong><p>${ref.tip} ${ref.id === 546 ? "" : "Retorne com controle."}</p></div>
+    </div>
+  </div>`;
 }
 function zoom(id, j) {
   const el = $("#zoom"),

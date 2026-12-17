@@ -105,7 +105,7 @@ const { chromium } = require("playwright"),
       await click("Aparelhos");
       await click("Cadastrar aparelho");
       await fill("name", "Polia");
-      await p.setInputFiles("[type=file]", "media/192.png");
+      await p.setInputFiles("#panel [type=file]", "media/192.png");
       await p.locator("#panel form button").click();
       await p.waitForSelector(".machine[src]");
       await click("Fechar");

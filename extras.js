@@ -78,7 +78,7 @@ function evolution() {
 }
 function profile() {
   const p = db.profile;
-  return `<div class="layout"><section><h2>Meu objetivo</h2>${form(field("Nome", "name", p.name, 'maxlength="45"') + field("Altura (cm)", "height", p.height, "required type=number min=1") + pair(field("Referência (kg)", "base", p.base, "required type=number min=1 step=any"), field("Máximo anterior (kg)", "peak", p.peak, "required type=number min=1 step=any")) + field("Objetivo", "goal", p.goal) + field("Prioridades", "priority", p.priority) + field("Ponto forte", "strong", p.strong) + field("Duração desejada", "duration", p.duration), "saveProfile")}</section><section><h2>Biblioteca e dados</h2>${btn(icon("camera") + "Aparelhos", "machines()", "row")}${btn(icon("download") + "Exportar dados e fotos", "backup()", "row")}<p>Dados locais neste navegador, sem sincronização. Exporte antes de limpar os dados ou trocar de aparelho.</p><p>No Safari do iPhone, use Compartilhar → Adicionar à Tela de Início. Confira os registros ao abrir no novo modo.</p></section></div>`;
+  return `<div class="layout"><section>${portraitControls()}<h2>Meu objetivo</h2>${form(field("Nome", "name", p.name, 'maxlength="45"') + field("Altura (cm)", "height", p.height, "required type=number min=1") + pair(field("Referência (kg)", "base", p.base, "required type=number min=1 step=any"), field("Máximo anterior (kg)", "peak", p.peak, "required type=number min=1 step=any")) + field("Objetivo", "goal", p.goal) + field("Prioridades", "priority", p.priority) + field("Ponto forte", "strong", p.strong) + field("Duração desejada", "duration", p.duration), "saveProfile")}</section><section><h2>Biblioteca e dados</h2>${btn(icon("camera") + "Aparelhos", "machines()", "row")}${btn(icon("download") + "Exportar dados e fotos", "backup()", "row")}<p>Dados locais neste navegador, sem sincronização. Exporte antes de limpar os dados ou trocar de aparelho.</p><p>No Safari do iPhone, use Compartilhar → Adicionar à Tela de Início. Confira os registros ao abrir no novo modo.</p></section></div>`;
 }
 function saveProfile(v) {
   db.profile = v;
@@ -174,15 +174,23 @@ function imageDB(key, value) {
     req.onsuccess = () => {
       const t = req.result.transaction(
           "photos",
-          value ? "readwrite" : "readonly",
+          value === undefined ? "readonly" : "readwrite",
         ),
         s = t.objectStore("photos"),
-        r = value ? s.put(value, key) : s.get(key);
+        r =
+          value === undefined
+            ? s.get(key)
+            : value === null
+              ? s.delete(key)
+              : s.put(value, key);
       t.oncomplete = () => {
         resolve(r.result);
         req.result.close();
       };
-      t.onabort = reject;
+      t.onabort = () => {
+        req.result.close();
+        reject(t.error);
+      };
     };
   });
 }
@@ -276,9 +284,12 @@ async function backup() {
     );
     const a = document.createElement("a");
     a.href = URL.createObjectURL(
-      new Blob([JSON.stringify({ ...db, machines })], {
-        type: "application/json",
-      }),
+      new Blob(
+        [JSON.stringify({ ...db, machines, avatar: await imageDB(avatarKey) })],
+        {
+          type: "application/json",
+        },
+      ),
     );
     a.download = "gymth-" + today() + ".json";
     a.click();
@@ -292,4 +303,5 @@ if ("serviceWorker" in navigator)
     .register("./sw.js")
     .catch(() => alert("Modo offline indisponível."));
 render();
+restorePortrait();
 setInterval(clock, 1000);

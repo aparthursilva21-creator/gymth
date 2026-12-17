@@ -31,24 +31,34 @@ let page = 0,
   period = 30,
   filter = 0;
 function go(i) {
+  document.body.dataset.enter = page === 5 && i === 5 ? "exercise" : "page";
   page = i;
   closeModal();
   render();
   window.scrollTo(0, 0);
+  $("main").scrollTop = 0;
+  const heading = page === 5 ? $(".movement h2") : $("main h1");
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 }
 function render() {
   const p = db.profile,
     k = today(),
     h = new Date().getHours();
+  const tab = page === 5 ? 1 : page;
+  document.body.dataset.page = page;
   $("nav").innerHTML = pages
     .map(([n, t], i) =>
-      btn(icon(n) + t, "go(" + i + ")", page === i ? "on" : ""),
+      btn(icon(n) + t, "go(" + i + ")", tab === i ? "on" : ""),
     )
     .join("");
+  $("nav .on").setAttribute("aria-current", "page");
   $("#side").innerHTML = btn(icon("book-open") + "Aparelhos", "machines()");
+  const avatar = btn(avatarMarkup(), "go(4)", "avatar", "Meu perfil");
   $("main").innerHTML =
-    `<header class="top"><div><small>${fmt(k, { weekday: "long", day: "numeric", month: "long" })}</small><h1>${page === 0 ? (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + (p.name ? ", " + esc(p.name.split(" ")[0]) : "") + "!" : pages[page]?.[1] || "Em treino"}</h1></div>${btn(p.name ? esc(p.name[0].toUpperCase()) : icon("user-round"), "go(4)", "avatar", "Meu perfil")}</header>` +
+    `<div class="mobile-bar"><div class="brand"><img src="icon.svg" alt="">GYMTH</div>${page === 5 ? "<span>Em treino</span>" : ""}${avatar}</div><header class="top"><div><small>${fmt(k, { weekday: "long", day: "numeric", month: "long" })}</small><h1>${page === 0 ? (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + (p.name ? ", " + esc(p.name.split(" ")[0]) : "") + "!" : pages[page]?.[1] || "Em treino"}</h1></div>${avatar}</header>` +
     [home, training, evolution, habits, profile, execution][page]();
+  if (page === 4) refreshPortrait(avatarBusy ? "Carregando…" : "");
   photos();
   paint();
 }
